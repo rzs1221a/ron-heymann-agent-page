@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Tab Icon (Favicon) - Pointing to your local file -->
+    <link rel="icon" type="image/jpeg" href="./assets/favicon.jpg">
+
+    <title>Ron Heymann | Amelia Island Real Estate</title>
+    <meta name="description" content="Expert real estate help for buying and selling homes on Amelia Island, Crane Island, and Historic Fernandina Beach.">
+    <meta property="og:title" content="Ron Heymann | Amelia Island Real Estate">
+    <meta property="og:description" content="Expert real estate help for buying and selling homes on Amelia Island, Crane Island, and Historic Fernandina Beach.">
+    <meta property="og:image" content="./assets/ron-heymann-headshot.jpg">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Configuration (Exact Match to Flagship) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cabernet: '#582C4D',
+                        cream: '#F5F5F0',
+                        charcoal: '#1A1A1A',
+                        gold: '#D4AF37',
+                        sand: '#E6E2DD',
+                        slate: '#2C3E50',
+                        stone: '#8B8C89',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    },
+                    transitionTimingFunction: {
+                        'ios': 'cubic-bezier(0.16, 1, 0.3, 1)',
+                    },
+                    animation: {
+                        ambientFlow: "ambientFlow 60s ease infinite",
+                    },
+                    keyframes: {
+                        ambientFlow: {
+                            "0%, 100%": { backgroundPosition: "0% 50%" },
+                            "50%": { backgroundPosition: "100% 50%" }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="font-sans text-white overflow-x-hidden">
+
+    <!-- Custom Cursor Element -->
+    <div id="custom-cursor"></div>
+
+    <!-- THE LIVE AMBIENT BACKGROUND -->
+    <div class="fixed inset-0 z-[-3] overflow-hidden bg-ambient animate-ambientFlow pointer-events-none"></div>
+    <div id="depth-pressure" class="fixed inset-0 z-[-1] bg-gradient-to-b from-transparent via-black/80 to-black pointer-events-none" style="opacity: 0;"></div>
+    <canvas id="deepSeaCanvas" class="fixed inset-0 z-[-2] w-full h-full pointer-events-none" style="mix-blend-mode: screen; opacity: 0.5;"></canvas>
+
+    <!-- NAVIGATION -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 ease-ios py-4 md:py-6 bg-transparent">
+        <div class="max-w-[1800px] mx-auto px-4 md:px-12 flex justify-between items-center relative w-full">
+            
+            <!-- Top Left: Link to Home Page (Updated Pure Logo) -->
+            <a id="nav-branding" href="https://www.heymannwilliams.com/" class="interactive-element flex items-center group relative z-10 transition-transform duration-500 ease-ios origin-left shrink-0">
+                <div class="p-[2px] rounded-lg bg-gradient-to-br from-gold/60 via-white/20 to-gold/60 shadow-[0_0_15px_rgba(212,175,55,0.15)] transition-all duration-300 group-hover:shadow-[0_0_25px_rgba(212,175,55,0.3)] shrink-0">
+                    <div id="nav-logo-box" class="h-8 md:h-10 w-auto bg-white rounded-md flex items-center justify-center px-3 py-1.5 overflow-hidden shrink-0">
+                        <img src="./assets/logo.png" alt="BHHS Heymann Williams Realty" class="h-full w-auto object-contain">
+                    </div>
+                </div>
+            </a>
+            
+            <!-- Center: Desktop Nav Links -->
+            <div id="nav-links" class="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-16 text-[10px] font-bold tracking-[0.2em] uppercase transition-colors duration-300 text-white drop-shadow-md z-10">
+                <a href="#advisor" class="interactive-element hover:text-gold transition-colors">About Ron</a>
+                <a href="#inventory" class="interactive-element hover:text-gold transition-colors">Homes</a>
+                <a href="#market" class="interactive-element hover:text-gold transition-colors">Guide</a>
+            </div>
+
+            <!-- Top Right: Actions -->
+            <div class="flex items-center gap-2 md:gap-4 z-10 shrink-0">
+                <button onclick="toggleClientModal()" class="interactive-element flex items-center justify-center w-10 h-10 md:w-auto md:h-auto md:px-7 md:py-3 rounded-full border border-white/30 md:border-white/60 text-white bg-black/20 md:bg-transparent backdrop-blur-md hover:bg-white hover:text-charcoal transition-all ease-ios shadow-sm">
+                    <i data-lucide="key" class="w-4 h-4 text-gold md:hidden"></i>
+                    <span class="hidden md:inline-block text-[10px] uppercase tracking-widest font-bold">Client Login</span>
+                </button>
+                <button onclick="document.getElementById('concierge-form').scrollIntoView({behavior: 'smooth'})" class="interactive-element flex items-center justify-center w-10 h-10 md:w-auto md:h-auto md:px-7 md:py-3 rounded-full border border-white/30 md:border-white/60 text-white bg-black/20 md:bg-transparent backdrop-blur-md hover:bg-white hover:text-charcoal transition-all ease-ios shadow-sm whitespace-nowrap">
+                    <i data-lucide="mail" class="w-4 h-4 md:hidden text-white"></i>
+                    <span class="hidden md:inline-block text-[10px] uppercase tracking-widest font-bold">Get in Touch</span>
+                </button>
+                <!-- Mobile Pill Menu Button -->
+                <button onclick="toggleMobileMenu()" class="lg:hidden interactive-element flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border border-white/30 text-white bg-black/20 backdrop-blur-md hover:bg-white hover:text-charcoal transition-all ease-ios shadow-sm">
+                    <span class="text-[9px] uppercase font-bold tracking-widest pt-0.5">Menu</span>
+                    <i data-lucide="menu" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MOBILE FULLSCREEN MENU -->
+    <div id="mobile-menu" class="fixed inset-0 z-[100] bg-black/95 backdrop-blur-2xl invisible opacity-0 transition-all duration-500 ease-ios flex flex-col items-center justify-center">
+        <button onclick="toggleMobileMenu()" class="interactive-element absolute top-6 right-6 p-4 text-white/50 hover:text-white">
+            <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+        
+        <div class="flex flex-col items-center gap-8 text-center w-full px-6">
+            <a href="https://www.heymannwilliams.com/" onclick="toggleMobileMenu()" class="mobile-menu-item transform translate-y-8 opacity-0 transition-all duration-500 ease-ios block p-[2px] rounded-2xl bg-gradient-to-br from-gold/60 via-white/20 to-gold/60 shadow-[0_0_20px_rgba(212,175,55,0.2)] w-full max-w-[250px] mx-auto mb-4 interactive-element group hover:shadow-[0_0_30px_rgba(212,175,55,0.4)]">
+                <div class="bg-white p-5 rounded-xl w-full h-full flex items-center justify-center">
+                    <img src="./assets/logo.png" alt="BHHS Heymann Williams Realty" class="w-full h-auto object-contain">
+                </div>
+            </a>
+
+            <a href="#advisor" onclick="toggleMobileMenu()" class="mobile-menu-item interactive-element transform translate-y-8 opacity-0 transition-all duration-500 ease-ios block">
+                <span class="text-3xl font-serif text-white hover:text-gold transition-colors block">About Ron</span>
+                <span class="text-[9px] text-white/50 uppercase tracking-widest mt-2 block font-bold">Meet Ron Heymann</span>
+            </a>
+            <a href="#inventory" onclick="toggleMobileMenu()" class="mobile-menu-item interactive-element transform translate-y-8 opacity-0 transition-all duration-500 ease-ios block">
+                <span class="text-3xl font-serif text-white hover:text-gold transition-colors block">Homes</span>
+                <span class="text-[9px] text-white/50 uppercase tracking-widest mt-2 block font-bold">View Our Homes</span>
+            </a>
+            <a href="#market" onclick="toggleMobileMenu()" class="mobile-menu-item interactive-element transform translate-y-8 opacity-0 transition-all duration-500 ease-ios block">
+                <span class="text-3xl font-serif text-white hover:text-gold transition-colors block">Guide</span>
+                <span class="text-[9px] text-white/50 uppercase tracking-widest mt-2 block font-bold">Neighborhood Guide</span>
+            </a>
+            
+            <div class="mobile-menu-item transform translate-y-8 opacity-0 transition-all duration-500 ease-ios w-12 h-px bg-white/20 my-2"></div>
+            
+            <div class="flex flex-col gap-4 w-full max-w-[220px] items-center">
+                <button onclick="toggleMobileMenu(); toggleClientModal();" class="mobile-menu-item interactive-element transform translate-y-8 opacity-0 transition-all duration-500 ease-ios flex items-center justify-center gap-3 text-gold text-[11px] font-bold uppercase tracking-widest border border-gold/40 px-6 py-4 rounded-full bg-gold/5 shadow-[0_0_15px_rgba(212,175,55,0.05)] w-full">
+                    <i data-lucide="key" class="w-4 h-4"></i> Client Login
+                </button>
+                <button onclick="toggleMobileMenu(); document.getElementById('concierge-form').scrollIntoView({behavior: 'smooth'});" class="mobile-menu-item interactive-element transform translate-y-8 opacity-0 transition-all duration-500 ease-ios flex items-center justify-center gap-3 text-white text-[11px] font-bold uppercase tracking-widest border border-white/40 px-6 py-4 rounded-full bg-white/5 shadow-[0_0_15px_rgba(255,255,255,0.05)] w-full">
+                    <i data-lucide="mail" class="w-4 h-4"></i> Get in Touch
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIP MODAL -->
+    <div id="client-modal" class="modal fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-xl p-4">
+        <div class="modal-content glass-dark border border-white/20 w-full max-w-md p-8 md:p-12 rounded-[2.5rem] relative ios-shadow">
+            <button onclick="toggleClientModal()" class="interactive-element absolute top-6 right-6 text-white/50 hover:text-white transition-colors bg-white/10 rounded-full p-2 hover:bg-white/20">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 border border-gold/30 text-gold rounded-full flex items-center justify-center mx-auto mb-6 bg-white/5 shadow-inner">
+                    <i data-lucide="key" class="w-6 h-6"></i>
+                </div>
+                <h2 class="font-serif text-3xl text-white mb-2">Client Portal Access</h2>
+                <p class="text-[10px] text-white/60 uppercase tracking-widest leading-relaxed font-bold">Get access to private home listings and local market updates.</p>
+            </div>
+
+            <form class="space-y-6" onsubmit="handleFormSubmit(event, 'modal-form', 'modal-success', 'VIP Portal Access')">
+                <div id="modal-form" class="space-y-6">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-white/70 mb-2 ml-2">Email Address</label>
+                        <input type="email" name="client_email" placeholder="client@example.com" class="interactive-element w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 text-white focus:outline-none focus:ring-2 focus:ring-gold transition-all duration-300 shadow-inner" required>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-widest text-white/70 mb-2 ml-2">Access PIN</label>
+                        <input type="password" name="access_pin" placeholder="••••••••" class="interactive-element w-full bg-white/10 border border-white/20 rounded-2xl px-5 py-4 text-xl font-serif text-white focus:outline-none focus:ring-2 focus:ring-gold transition-all duration-300 shadow-inner" required>
+                    </div>
+                    <button type="submit" class="interactive-element w-full bg-gold text-black py-4 rounded-full font-bold uppercase tracking-widest text-[10px] hover:bg-white transition-colors ios-shadow hover:scale-[1.02]">Enter Portal</button>
+                </div>
+                
+                <div id="modal-success" class="hidden flex-col items-center justify-center py-8 text-center">
+                    <div class="w-16 h-16 bg-green-500/20 text-green-400 rounded-full flex items-center justify-center mb-4 border border-green-500/50 ios-shadow">
+                        <i data-lucide="check" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="font-serif text-2xl text-white mb-2">Success</h3>
+                    <p class="text-xs text-white/60">Taking you to your account...</p>
+                </div>
+
+                <div class="flex justify-between items-center mt-6 border-t border-white/10 pt-6">
+                    <p class="text-[9px] text-white/40 uppercase tracking-widest font-bold">Powered by Meridian Glass</p>
+                    <a href="#" class="interactive-element text-[9px] text-gold uppercase tracking-widest font-bold hover:text-white transition-colors">Request Access</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 1. CINEMATIC HERO -->
+    <header class="relative min-h-screen w-full flex flex-col overflow-hidden">
+        
+        <div id="hero-parallax-container" class="absolute inset-0 w-full h-full z-0 overflow-hidden" style="-webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%); mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);">
+            <div class="w-full h-full relative">
+                <!-- Cinematic Live Vimeo Background -->
+                <iframe src="https://player.vimeo.com/video/451988693?h=cf6fc77f52&background=1&autoplay=1&loop=1&muted=1" 
+                        frameborder="0" 
+                        allow="autoplay; fullscreen; picture-in-picture" 
+                        class="absolute top-1/2 left-1/2 w-[100vw] h-[56.25vw] min-h-[100vh] min-w-[177.77vh] -translate-x-1/2 -translate-y-1/2 opacity-60 pointer-events-none"
+                        title="vimeo-player">
+                </iframe>
+            </div>
+        </div>
+
+        <div class="relative z-10 flex-1 flex flex-col justify-center px-6 md:px-12 max-w-[1800px] mx-auto w-full pt-32 pb-16">
+            <div class="max-w-4xl">
+                <div class="reveal inline-flex items-center gap-3 px-5 py-2.5 rounded-full border border-white/20 glass-dark text-white text-[10px] uppercase tracking-[0.3em] mb-8 ios-shadow">
+                    <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse shadow-[0_0_8px_rgba(212,175,55,0.8)]"></span>
+                    BHHS Heymann Williams | Real Estate
+                </div>
+                <h1 class="reveal delay-100 text-6xl md:text-8xl lg:text-[7rem] font-serif text-white leading-[1.05] tracking-tight mb-6 drop-shadow-xl">Ron Heymann.</h1>
+                <p class="reveal delay-200 text-xl md:text-2xl text-white/90 font-light max-w-2xl leading-relaxed mb-8 drop-shadow-md">
+                    Your guide to the island market. From historic downtown homes to oceanfront properties and Crane Island, helping you find the perfect home in Nassau County.
+                </p>
+                <div class="reveal delay-200 flex items-center gap-4 text-white/80 text-[11px] font-bold uppercase tracking-widest mb-12">
+                    <i data-lucide="shield" class="w-4 h-4 text-gold"></i>
+                    <span>CFP®, ChFC® | President & Broker-Owner</span>
+                </div>
+                <div class="reveal delay-300 flex flex-col sm:flex-row flex-wrap gap-4 sm:gap-6">
+                    <button onclick="document.getElementById('inventory').scrollIntoView({behavior: 'smooth'})" class="interactive-element relative flex justify-center items-center gap-3 px-8 py-5 bg-gold text-charcoal rounded-full text-[10px] font-extrabold uppercase tracking-widest hover:scale-105 hover:bg-white transition-all duration-300 ease-ios ios-shadow z-10">
+                        View Featured Homes <i data-lucide="arrow-down" class="w-4 h-4 text-charcoal"></i>
+                    </button>
+                    <button onclick="document.getElementById('concierge-form').scrollIntoView({behavior: 'smooth'})" class="interactive-element px-8 py-5 bg-white/5 border border-white/20 text-white rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-all duration-300 ease-ios ios-shadow backdrop-blur-md">
+                        Find Your Home's Value
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. SNAPSHOT BAR -->
+    <div class="relative z-20 w-full px-6 md:px-12 -mt-16 flex justify-center pb-8">
+        <div class="w-full max-w-[1400px] glass-dark rounded-[2rem] p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 ios-shadow">
+            <div class="text-center md:text-left border-b md:border-b-0 md:border-r border-white/10 pb-6 md:pb-0 md:pr-6">
+                <span class="block text-[9px] text-white/50 uppercase tracking-[0.2em] mb-2 font-bold flex items-center justify-center md:justify-start gap-2"><i data-lucide="trending-up" class="w-3 h-3 text-gold"></i> Average Luxury Price</span>
+                <span class="text-2xl md:text-3xl font-serif text-white">$1,850,000+</span>
+            </div>
+            <div class="text-center md:text-left border-b md:border-b-0 md:border-r border-white/10 pb-6 md:pb-0 md:px-6">
+                <span class="block text-[9px] text-white/50 uppercase tracking-[0.2em] mb-2 font-bold flex items-center justify-center md:justify-start gap-2"><i data-lucide="activity" class="w-3 h-3 text-gold"></i> Current Market</span>
+                <span class="text-2xl md:text-3xl font-serif text-gold">Very Active</span>
+            </div>
+            <div class="text-center md:text-left md:pl-6">
+                <span class="block text-[9px] text-white/50 uppercase tracking-[0.2em] mb-2 font-bold flex items-center justify-center md:justify-start gap-2"><i data-lucide="globe" class="w-3 h-3 text-gold"></i> Our Reach</span>
+                <span class="text-2xl md:text-3xl font-serif text-white">Worldwide</span>
+            </div>
+        </div>
+    </div>
+
+
+<div class="mobile-sticky-bar md:hidden">
+    <button onclick="document.getElementById('inventory').scrollIntoView({behavior: 'smooth'})" class="interactive-element mobile-sticky-btn mobile-sticky-btn-primary">
+        <i data-lucide="building-2" class="w-4 h-4"></i>
+        <span>Homes</span>
+    </button>
+    <button onclick="document.getElementById('concierge-form').scrollIntoView({behavior: 'smooth'})" class="interactive-element mobile-sticky-btn mobile-sticky-btn-secondary">
+        <i data-lucide="mail" class="w-4 h-4"></i>
+        <span>Contact Ron</span>
+    </button>
+</div>
+
+    <!-- 3. NARRATIVE THESIS / ADVISOR -->
+    <section id="advisor" class="py-12 relative z-10">
+        <div class="max-w-[1800px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-8">
+                <span class="reveal block text-[10px] font-bold tracking-[0.3em] uppercase mb-6 flex items-center gap-3 text-gold">
+                    <span class="w-10 h-[1px] bg-gold"></span>
+                    Meet Ron
+                </span>
+                <h2 class="reveal delay-100 text-4xl md:text-5xl lg:text-6xl font-serif font-light leading-[1.1] text-white mb-10 tracking-tight">Your Local Amelia Island Expert.</h2>
+                <div class="reveal delay-200 space-y-6 text-lg md:text-xl text-white/70 font-light leading-relaxed">
+                    <p>Buying or selling a home on the coast requires more than just a tour guide; it takes careful planning. With a strong background in financial planning (CFP®, ChFC®), Ron helps you make clear, confident decisions when buying or selling luxury real estate.</p>
+                    <p>As President and Broker-Owner of Berkshire Hathaway HomeServices Heymann Williams Realty, Ron combines the worldwide reach of Berkshire Hathaway with deep local knowledge of our historic downtown, private resorts, and the growing Nassau County area.</p>
+                </div>
+            </div>
+            <div class="lg:col-span-4 reveal delay-300">
+                <div class="glass-dark p-2 rounded-[2rem] h-full flex flex-col justify-center border border-white/10 relative overflow-hidden group">
+                    <div class="w-full h-[400px] rounded-[1.5rem] overflow-hidden relative filter grayscale group-hover:grayscale-0 transition-all duration-700">
+                        <img src="./assets/ron-heymann-headshot.jpg" alt="Ron Heymann" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 z-20">
+                            <span class="text-gold font-serif text-3xl block italic mb-1">Ron Heymann</span>
+                            <span class="text-white/80 text-[9px] uppercase tracking-widest font-bold">Trusted Local Advice</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. CURATED LISTINGS -->
+    <section id="inventory" class="py-16 relative z-10">
+        <div class="max-w-[1800px] mx-auto px-6 md:px-12 mb-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+            <div>
+                <span class="reveal block text-[10px] font-bold tracking-[0.3em] uppercase mb-4 text-gold">Featured Homes</span>
+                <h2 class="reveal text-4xl md:text-6xl font-serif text-white tracking-tight">Our Listings</h2>
+            </div>
+            <div class="reveal delay-200 flex items-center gap-6">
+                <div class="relative group">
+                    <div class="absolute inset-0 rounded-full bg-gold opacity-40 blur-lg group-hover:opacity-60 transition-opacity duration-500 animate-pulse"></div>
+                    <div class="absolute inset-0 rounded-full border-2 border-gold animate-ping opacity-30"></div>
+                    <a href="https://ameliaisland.heymannwilliams.com/" target="_blank" class="interactive-element relative px-6 py-3 md:px-8 md:py-4 bg-gold text-charcoal rounded-full text-[10px] md:text-[11px] font-extrabold uppercase tracking-widest hover:scale-105 hover:bg-white transition-all duration-300 ease-ios ios-shadow flex items-center gap-3 z-10 whitespace-nowrap">
+                        <i data-lucide="map" class="w-4 h-4 text-charcoal"></i> View Full MLS Map
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="reveal delay-300 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 px-6 md:px-12 max-w-[1800px] mx-auto">
+            
+            <!-- Listing 1: Sweetwater -->
+            <a href="https://ameliaisland.heymannwilliams.com/property/225-115303-11-sweetwater-oaks-drive-fernandina-beach-FL-32034" target="_blank" class="group interactive-element block w-full">
+                <div class="w-full aspect-[4/3] rounded-[2rem] overflow-hidden relative mb-5 ios-card-hover border border-white/10 glass-dark p-1.5 transition-all duration-500 group-hover:border-gold/30 group-hover:bg-white/5">
+                    <div class="w-full h-full rounded-[1.5rem] overflow-hidden relative">
+                        <img src="https://d2na8ywvtbawk2.cloudfront.net/kRbhENSAToizpBS7I7ozXCN7P5wOPZ9RPmx2MpE1E6o/f:webp/rt:fit/w:825/aHR0cHM6Ly9kMzZ4ZnRnYWNxbjJwLmNsb3VkZnJvbnQubmV0L2xpc3RpbmdwaG90b3MyMjUvMTE1MzAzLTUwLmpwZz92PTE3NzI2ODczMTA" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-transform duration-1000 group-hover:scale-105" alt="11 Sweetwater Oaks Drive" onerror="this.src='https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80'">
+                        <div class="absolute top-5 left-5 z-20">
+                            <span class="px-4 py-2 bg-black/40 backdrop-blur-md text-white border border-white/20 text-[8px] font-bold tracking-widest uppercase rounded-full shadow-sm flex items-center gap-2">
+                                <i data-lucide="trees" class="w-2.5 h-2.5 text-gold"></i> Amelia Island Plantation
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-between items-end px-2">
+                    <div>
+                        <h3 class="text-2xl lg:text-3xl font-serif text-white mb-2 group-hover:text-gold transition-colors">11 Sweetwater Oaks Drive</h3>
+                        <div class="flex items-center gap-3 text-white/50 text-[9px] tracking-widest uppercase font-bold">
+                            <span>4 Beds</span> <span class="w-1 h-1 bg-white/30 rounded-full"></span> 
+                            <span>5 Baths</span> <span class="w-1 h-1 bg-white/30 rounded-full"></span> 
+                            <span>3,739 Sq Ft</span>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <p class="text-xl md:text-2xl lg:text-3xl font-serif text-gold drop-shadow-sm mb-2">$2,199,000</p>
+                        <span class="inline-block text-[9px] font-bold uppercase tracking-widest text-white group-hover:text-gold transition-colors">View Details</span>
+                    </div>
+                </div>
+            </a>
+            
+            <!-- Listing 2: Ocean Club -->
+            <a href="https://ameliaisland.heymannwilliams.com/property/54-2132964-604-ocean-club-court-fernandina-beach-FL-32034" target="_blank" class="group interactive-element block w-full">
+                <div class="w-full aspect-[4/3] rounded-[2rem] overflow-hidden relative mb-5 ios-card-hover border border-white/10 glass-dark p-1.5 transition-all duration-500 group-hover:border-gold/30 group-hover:bg-white/5">
+                    <div class="w-full h-full rounded-[1.5rem] overflow-hidden relative">
+                        <img src="https://d2na8ywvtbawk2.cloudfront.net/0_45aROVl14ReZlkWBSjdDIn-zrgz8OXI6ATw44Zr9U/f:webp/rt:fit/w:825/aHR0cHM6Ly9kMzZ4ZnRnYWNxbjJwLmNsb3VkZnJvbnQubmV0L2xpc3RpbmdwaG90b3M1NC8yMTMyOTY0LTEuanBnP3Y9MTc3MjU5Nzc4OA" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-transform duration-1000 group-hover:scale-105" alt="604 Ocean Club Court" onerror="this.src='https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80'">
+                        <div class="absolute top-5 left-5 z-20">
+                            <span class="px-4 py-2 bg-black/40 backdrop-blur-md text-white border border-white/20 text-[8px] font-bold tracking-widest uppercase rounded-full shadow-sm flex items-center gap-2">
+                                <i data-lucide="waves" class="w-2.5 h-2.5 text-gold"></i> Oceanfront Condominium
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-between items-end px-2">
+                    <div>
+                        <h3 class="text-2xl lg:text-3xl font-serif text-white mb-2 group-hover:text-gold transition-colors">604 Ocean Club Court</h3>
+                        <div class="flex items-center gap-3 text-white/50 text-[9px] tracking-widest uppercase font-bold">
+                            <span>3 Beds</span> <span class="w-1 h-1 bg-white/30 rounded-full"></span> 
+                            <span>3 Baths</span> <span class="w-1 h-1 bg-white/30 rounded-full"></span> 
+                            <span>3,230 Sq Ft</span>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <p class="text-xl md:text-2xl lg:text-3xl font-serif text-gold drop-shadow-sm mb-2">$2,499,990</p>
+                        <span class="inline-block text-[9px] font-bold uppercase tracking-widest text-white group-hover:text-gold transition-colors">View Details</span>
+                    </div>
+                </div>
+            </a>
+            
+            <!-- Listing 3: Sea Marsh -->
+            <a href="https://ameliaisland.heymannwilliams.com/property/54-2132955-98-sea-marsh-road-fernandina-beach-FL-32034" target="_blank" class="group interactive-element block w-full">
+                <div class="w-full aspect-[4/3] rounded-[2rem] overflow-hidden relative mb-5 ios-card-hover border border-white/10 glass-dark p-1.5 transition-all duration-500 group-hover:border-gold/30 group-hover:bg-white/5">
+                    <div class="w-full h-full rounded-[1.5rem] overflow-hidden relative">
+                        <img src="https://d2na8ywvtbawk2.cloudfront.net/jFEYGs9Fh49CUmIn06qpQHbguQrr5iC_CvQkMqXBQss/f:webp/rt:fit/w:825/aHR0cHM6Ly9kMzZ4ZnRnYWNxbjJwLmNsb3VkZnJvbnQubmV0L2xpc3RpbmdwaG90b3M1NC8yMTMyOTU1LTIuanBnP3Y9MTc3MjU5MjE3MQ" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-transform duration-1000 group-hover:scale-105" alt="98 Sea Marsh Road" onerror="this.src='https://images.unsplash.com/photo-1600607686527-6fb886090705?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80'">
+                        <div class="absolute top-5 left-5 z-20">
+                            <span class="px-4 py-2 bg-black/40 backdrop-blur-md text-white border border-white/20 text-[8px] font-bold tracking-widest uppercase rounded-full shadow-sm flex items-center gap-2">
+                                <i data-lucide="anchor" class="w-2.5 h-2.5 text-gold"></i> Waterfront Estate
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-between items-end px-2">
+                    <div>
+                        <h3 class="text-2xl lg:text-3xl font-serif text-white mb-2 group-hover:text-gold transition-colors">98 Sea Marsh Road</h3>
+                        <div class="flex items-center gap-3 text-white/50 text-[9px] tracking-widest uppercase font-bold">
+                            <span>3 Beds</span> <span class="w-1 h-1 bg-white/30 rounded-full"></span> 
+                            <span>4 Baths</span> <span class="w-1 h-1 bg-white/30 rounded-full"></span> 
+                            <span>5,177 Sq Ft</span>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <p class="text-xl md:text-2xl lg:text-3xl font-serif text-gold drop-shadow-sm mb-2">$3,250,000</p>
+                        <span class="inline-block text-[9px] font-bold uppercase tracking-widest text-white group-hover:text-gold transition-colors">View Details</span>
+                    </div>
+                </div>
+            </a>
+            
+        </div>
+    </section>
+    <!-- 5. NEIGHBORHOOD GUIDE & MAP -->
+    <section id="market" class="py-16 md:py-24 relative z-10 overflow-hidden">
+        <div class="max-w-[1800px] mx-auto px-6 md:px-12 xl:px-20">
+            <div class="max-w-3xl mb-10 md:mb-14">
+                <span class="reveal block text-[10px] font-bold tracking-[0.3em] uppercase mb-6 text-gold">Neighborhood Guide</span>
+                <h2 class="reveal delay-100 text-4xl md:text-5xl lg:text-6xl font-serif text-white tracking-tight mb-5">Compare the market the way clients actually think.</h2>
+                <p class="reveal delay-200 text-white/70 text-lg md:text-xl leading-relaxed max-w-2xl">
+                    One command center. Three signature Amelia Island lifestyle plays. Explore the same neighborhoods buyers ask about most, with the location stage built directly into the comparison experience.
+                </p>
+            </div>
+
+            <div class="hidden md:grid reveal delay-300 market-command-center glass-dark rounded-[2.75rem] border border-white/20 ios-shadow overflow-hidden">
+                <div class="market-command-grid grid grid-cols-12 min-h-[640px]">
+                    <div class="col-span-5 border-r border-white/10 bg-white/[0.02] p-4 lg:p-5 xl:p-6">
+                        <div class="flex items-center justify-between px-3 pb-4 mb-3 border-b border-white/10">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-[0.28em] font-bold text-gold">Live Area Matrix</p>
+                                <p class="text-white/45 text-sm mt-2">Hover to preview. Click to open that market.</p>
+                            </div>
+                            <div class="hidden lg:flex items-center gap-2 px-3 py-2 rounded-full border border-white/10 bg-black/20 text-[10px] uppercase tracking-[0.24em] font-bold text-white/55">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold"></i>
+                                Integrated map stage
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-4">
+                            <button type="button" class="market-desktop-trigger market-trigger interactive-element group text-left rounded-[1.85rem] border border-white/10 bg-white/[0.02] p-5 lg:p-6 transition-all duration-500 ease-ios" data-index="0" data-target="map-resort" data-label="Amelia Island Plantation" data-icon="trees" data-link="https://ameliaisland.heymannwilliams.com/pages/amelia-island-plantation-homes-for-sale" data-subcopy="Private resort energy with golf, oceanfront access, and a prestige-driven price band.">
+                                <div class="flex items-start justify-between gap-5">
+                                    <div>
+                                        <p class="text-[10px] uppercase tracking-[0.28em] font-bold text-gold/80 mb-3">Golf & Oceanfront</p>
+                                        <h3 class="font-serif text-2xl lg:text-[2rem] leading-tight text-white">Amelia Island Plantation</h3>
+                                    </div>
+                                    <div class="market-status-pill bg-white/8 text-white/80 border border-white/10">Very Exclusive</div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 mt-6 text-sm">
+                                    <div class="rounded-2xl border border-white/8 bg-black/15 px-4 py-3">
+                                        <p class="text-white/45 text-[10px] uppercase tracking-[0.22em] font-bold mb-2">Average Price</p>
+                                        <p class="font-serif text-xl text-white">$2M – $10M+</p>
+                                    </div>
+                                    <div class="rounded-2xl border border-white/8 bg-black/15 px-4 py-3">
+                                        <p class="text-white/45 text-[10px] uppercase tracking-[0.22em] font-bold mb-2">Buyer Read</p>
+                                        <p class="text-white/80">Prestige, privacy, destination feel</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-6 pt-5 border-t border-white/10">
+                                    <p class="text-white/55 text-sm max-w-[24rem]">The classic Amelia Island luxury play for ocean, golf, and resort identity.</p>
+                                    <span class="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.24em] font-bold text-white/70 group-hover:text-gold transition-colors">Open Listings <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>
+                                </div>
+                            </button>
+
+                            <button type="button" class="market-desktop-trigger market-trigger interactive-element group text-left rounded-[1.85rem] border border-white/10 bg-white/[0.02] p-5 lg:p-6 transition-all duration-500 ease-ios" data-index="1" data-target="map-water" data-label="Crane Island" data-icon="anchor" data-link="https://www.heymannwilliams.com/pages/crane-island-luxury-homes" data-subcopy="Deep-water luxury with new-build momentum and one of the sharpest lifestyle identities in the market.">
+                                <div class="flex items-start justify-between gap-5">
+                                    <div>
+                                        <p class="text-[10px] uppercase tracking-[0.28em] font-bold text-gold/80 mb-3">Deep-Water Luxury</p>
+                                        <h3 class="font-serif text-2xl lg:text-[2rem] leading-tight text-white">Crane Island</h3>
+                                    </div>
+                                    <div class="market-status-pill bg-emerald-500/10 text-emerald-300 border border-emerald-400/20">New Development</div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 mt-6 text-sm">
+                                    <div class="rounded-2xl border border-white/8 bg-black/15 px-4 py-3">
+                                        <p class="text-white/45 text-[10px] uppercase tracking-[0.22em] font-bold mb-2">Average Price</p>
+                                        <p class="font-serif text-xl text-white">$2.5M – $6M</p>
+                                    </div>
+                                    <div class="rounded-2xl border border-white/8 bg-black/15 px-4 py-3">
+                                        <p class="text-white/45 text-[10px] uppercase tracking-[0.22em] font-bold mb-2">Buyer Read</p>
+                                        <p class="text-white/80">Fresh inventory, waterfront gravitas</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-6 pt-5 border-t border-white/10">
+                                    <p class="text-white/55 text-sm max-w-[24rem]">A modern waterfront statement for buyers chasing deep-water access and architectural sharpness.</p>
+                                    <span class="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.24em] font-bold text-white/70 group-hover:text-gold transition-colors">Open Listings <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>
+                                </div>
+                            </button>
+
+                            <button type="button" class="market-desktop-trigger market-trigger interactive-element group text-left rounded-[1.85rem] border border-white/10 bg-white/[0.02] p-5 lg:p-6 transition-all duration-500 ease-ios" data-index="2" data-target="map-historic" data-label="Historic District" data-icon="landmark" data-link="https://www.heymannwilliams.com/pages/historic-district-real-estate" data-subcopy="Walkable downtown charm, architectural character, and steady buyer demand.">
+                                <div class="flex items-start justify-between gap-5">
+                                    <div>
+                                        <p class="text-[10px] uppercase tracking-[0.28em] font-bold text-gold/80 mb-3">Walkable Downtown</p>
+                                        <h3 class="font-serif text-2xl lg:text-[2rem] leading-tight text-white">Historic District</h3>
+                                    </div>
+                                    <div class="market-status-pill bg-orange-500/10 text-orange-300 border border-orange-400/20">High Demand</div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 mt-6 text-sm">
+                                    <div class="rounded-2xl border border-white/8 bg-black/15 px-4 py-3">
+                                        <p class="text-white/45 text-[10px] uppercase tracking-[0.22em] font-bold mb-2">Average Price</p>
+                                        <p class="font-serif text-xl text-white">$900k – $3M</p>
+                                    </div>
+                                    <div class="rounded-2xl border border-white/8 bg-black/15 px-4 py-3">
+                                        <p class="text-white/45 text-[10px] uppercase tracking-[0.22em] font-bold mb-2">Buyer Read</p>
+                                        <p class="text-white/80">Charm, walkability, limited supply</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-6 pt-5 border-t border-white/10">
+                                    <p class="text-white/55 text-sm max-w-[24rem]">For buyers who care about character, downtown texture, and an always-desirable lifestyle story.</p>
+                                    <span class="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.24em] font-bold text-white/70 group-hover:text-gold transition-colors">Open Listings <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-span-7 relative bg-black/45">
+                        <div class="absolute inset-0 market-map-stage">
+                            <iframe id="desktop-map-resort"
+                                src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d11299.06033589547!2d-81.44738763672456!3d30.55757178940932!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sen!2sus!4v1773343901327!5m2!1sen!2sus"
+                                class="market-map-frame w-full h-full border-0 absolute inset-0 opacity-100 z-10 pointer-events-none"
+                                style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                            <iframe id="desktop-map-water"
+                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7898.423949817908!2d-81.48085758306729!3d30.6122843559503!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88e4557e9d86c7a1%3A0x94e07cfaf5252262!2sCrane%20Island!5e1!3m2!1sen!2sus!4v1773199587723!5m2!1sen!2sus"
+                                class="market-map-frame w-full h-full border-0 absolute inset-0 opacity-0 z-0 pointer-events-none"
+                                style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                            <iframe id="desktop-map-historic"
+                                src="https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d14745.767950222835!2d-81.4677775155355!3d30.669382694896797!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1samelia%20island%20historic%20district!5e1!3m2!1sen!2sus!4v1773343615156!5m2!1sen!2sus"
+                                class="market-map-frame w-full h-full border-0 absolute inset-0 opacity-0 z-0 pointer-events-none"
+                                style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,transparent_30%,rgba(0,0,0,0.36)_72%,rgba(0,0,0,0.68)_100%)] z-20 pointer-events-none"></div>
+                        <div class="absolute inset-x-0 top-0 p-6 lg:p-8 z-30 pointer-events-none">
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="market-map-chip glass-dark rounded-full px-4 py-2 border border-white/15">
+                                    <span class="text-[10px] uppercase tracking-[0.28em] font-bold text-white/65">Location Intelligence</span>
+                                </div>
+                                <div class="market-map-chip glass-dark rounded-full px-4 py-2 border border-white/15">
+                                    <span id="desktop-map-chip" class="text-[10px] uppercase tracking-[0.24em] font-bold text-gold">Amelia Island Plantation</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-0 inset-x-0 p-6 lg:p-8 z-30 pointer-events-none">
+                            <div class="market-map-overlay glass-dark rounded-[2rem] border border-white/15 p-6 lg:p-7 max-w-xl ios-shadow">
+                                <p id="desktop-map-label" class="text-white text-[10px] font-bold uppercase tracking-[0.28em] flex items-center gap-2 mb-4">
+                                    <i data-lucide="trees" class="w-3.5 h-3.5 text-gold"></i> Locating: Amelia Island Plantation
+                                </p>
+                                <p id="desktop-map-subcopy" class="text-white/78 text-lg leading-relaxed max-w-lg">Private resort energy with golf, oceanfront access, and a prestige-driven price band.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="md:hidden reveal delay-300">
+                <div class="glass-dark rounded-[2rem] border border-white/20 p-4 ios-shadow overflow-hidden">
+                    <div class="flex items-center justify-between gap-3 mb-4 px-1">
+                        <div>
+                            <p class="text-[10px] uppercase tracking-[0.28em] font-bold text-gold">Swipe the markets</p>
+                            <p class="text-white/50 text-sm mt-2">The active dot now follows the card you actually land on.</p>
+                        </div>
+                        <div class="rounded-full border border-white/10 bg-black/20 px-3 py-2 text-[10px] uppercase tracking-[0.24em] font-bold text-white/55">Snap rail</div>
+                    </div>
+
+                    <div id="mobile-market-rail" class="flex gap-4 overflow-x-auto snap-x snap-mandatory scrollbar-hide px-1 pb-2 -mx-1">
+                        <article class="mobile-market-card market-trigger shrink-0 snap-center w-[86%] rounded-[1.8rem] border border-white/10 bg-white/[0.03] p-5 transition-all duration-500 ease-ios" data-index="0" data-target="map-resort" data-label="Amelia Island Plantation" data-icon="trees" data-link="https://ameliaisland.heymannwilliams.com/pages/amelia-island-plantation-homes-for-sale" data-subcopy="Private resort energy with golf, oceanfront access, and a prestige-driven price band.">
+                            <div class="flex items-start justify-between gap-4 mb-5">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-[0.28em] font-bold text-gold/80 mb-2">Golf & Oceanfront</p>
+                                    <h3 class="font-serif text-[2rem] leading-none text-white">Amelia Island Plantation</h3>
+                                </div>
+                                <div class="market-status-pill bg-white/8 text-white/80 border border-white/10">Exclusive</div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 mb-5">
+                                <div class="rounded-2xl border border-white/8 bg-black/20 px-4 py-3">
+                                    <p class="text-white/40 text-[10px] uppercase tracking-[0.2em] font-bold mb-2">Price</p>
+                                    <p class="font-serif text-xl text-white">$2M – $10M+</p>
+                                </div>
+                                <div class="rounded-2xl border border-white/8 bg-black/20 px-4 py-3">
+                                    <p class="text-white/40 text-[10px] uppercase tracking-[0.2em] font-bold mb-2">Status</p>
+                                    <p class="text-white/80">Resort prestige</p>
+                                </div>
+                            </div>
+                            <p class="text-white/65 leading-relaxed mb-5">The classic Amelia Island luxury play for buyers who want ocean, golf, and a true destination feel.</p>
+                            <a href="https://ameliaisland.heymannwilliams.com/pages/amelia-island-plantation-homes-for-sale" target="_blank" class="interactive-element inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-3 text-[10px] uppercase tracking-[0.24em] font-bold text-white/75">Open Listings <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>
+                        </article>
+
+                        <article class="mobile-market-card market-trigger shrink-0 snap-center w-[86%] rounded-[1.8rem] border border-white/10 bg-white/[0.03] p-5 transition-all duration-500 ease-ios" data-index="1" data-target="map-water" data-label="Crane Island" data-icon="anchor" data-link="https://www.heymannwilliams.com/pages/crane-island-luxury-homes" data-subcopy="Deep-water luxury with new-build momentum and one of the sharpest lifestyle identities in the market.">
+                            <div class="flex items-start justify-between gap-4 mb-5">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-[0.28em] font-bold text-gold/80 mb-2">Deep-Water Luxury</p>
+                                    <h3 class="font-serif text-[2rem] leading-none text-white">Crane Island</h3>
+                                </div>
+                                <div class="market-status-pill bg-emerald-500/10 text-emerald-300 border border-emerald-400/20">New Dev</div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 mb-5">
+                                <div class="rounded-2xl border border-white/8 bg-black/20 px-4 py-3">
+                                    <p class="text-white/40 text-[10px] uppercase tracking-[0.2em] font-bold mb-2">Price</p>
+                                    <p class="font-serif text-xl text-white">$2.5M – $6M</p>
+                                </div>
+                                <div class="rounded-2xl border border-white/8 bg-black/20 px-4 py-3">
+                                    <p class="text-white/40 text-[10px] uppercase tracking-[0.2em] font-bold mb-2">Status</p>
+                                    <p class="text-white/80">Waterfront momentum</p>
+                                </div>
+                            </div>
+                            <p class="text-white/65 leading-relaxed mb-5">A sharper modern waterfront identity with deep-water access and strong new-build appeal.</p>
+                            <a href="https://www.heymannwilliams.com/pages/crane-island-luxury-homes" target="_blank" class="interactive-element inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-3 text-[10px] uppercase tracking-[0.24em] font-bold text-white/75">Open Listings <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>
+                        </article>
+
+                        <article class="mobile-market-card market-trigger shrink-0 snap-center w-[86%] rounded-[1.8rem] border border-white/10 bg-white/[0.03] p-5 transition-all duration-500 ease-ios" data-index="2" data-target="map-historic" data-label="Historic District" data-icon="landmark" data-link="https://www.heymannwilliams.com/pages/historic-district-real-estate" data-subcopy="Walkable downtown charm, architectural character, and steady buyer demand.">
+                            <div class="flex items-start justify-between gap-4 mb-5">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-[0.28em] font-bold text-gold/80 mb-2">Walkable Downtown</p>
+                                    <h3 class="font-serif text-[2rem] leading-none text-white">Historic District</h3>
+                                </div>
+                                <div class="market-status-pill bg-orange-500/10 text-orange-300 border border-orange-400/20">High Demand</div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 mb-5">
+                                <div class="rounded-2xl border border-white/8 bg-black/20 px-4 py-3">
+                                    <p class="text-white/40 text-[10px] uppercase tracking-[0.2em] font-bold mb-2">Price</p>
+                                    <p class="font-serif text-xl text-white">$900k – $3M</p>
+                                </div>
+                                <div class="rounded-2xl border border-white/8 bg-black/20 px-4 py-3">
+                                    <p class="text-white/40 text-[10px] uppercase tracking-[0.2em] font-bold mb-2">Status</p>
+                                    <p class="text-white/80">Downtown character</p>
+                                </div>
+                            </div>
+                            <p class="text-white/65 leading-relaxed mb-5">Walkable charm, historic architecture, and the kind of limited-supply story buyers stay hungry for.</p>
+                            <a href="https://www.heymannwilliams.com/pages/historic-district-real-estate" target="_blank" class="interactive-element inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-3 text-[10px] uppercase tracking-[0.24em] font-bold text-white/75">Open Listings <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>
+                        </article>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-2 mt-5 mb-5" id="mobile-market-dots">
+                        <button class="mobile-market-dot active-dot" type="button" aria-label="Go to Amelia Island Plantation" aria-current="true"></button>
+                        <button class="mobile-market-dot" type="button" aria-label="Go to Crane Island" aria-current="false"></button>
+                        <button class="mobile-market-dot" type="button" aria-label="Go to Historic District" aria-current="false"></button>
+                    </div>
+
+                    <div class="relative h-[280px] rounded-[1.7rem] overflow-hidden border border-white/10 bg-black/55">
+                        <iframe id="mobile-map-resort"
+                            src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d11299.06033589547!2d-81.44738763672456!3d30.55757178940932!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sen!2sus!4v1773343901327!5m2!1sen!2sus"
+                            class="market-map-frame w-full h-full border-0 absolute inset-0 opacity-100 z-10 pointer-events-none"
+                            style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        <iframe id="mobile-map-water"
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7898.423949817908!2d-81.48085758306729!3d30.6122843559503!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88e4557e9d86c7a1%3A0x94e07cfaf5252262!2sCrane%20Island!5e1!3m2!1sen!2sus!4v1773199587723!5m2!1sen!2sus"
+                            class="market-map-frame w-full h-full border-0 absolute inset-0 opacity-0 z-0 pointer-events-none"
+                            style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        <iframe id="mobile-map-historic"
+                            src="https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d14745.767950222835!2d-81.4677775155355!3d30.669382694896797!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1samelia%20island%20historic%20district!5e1!3m2!1sen!2sus!4v1773343615156!5m2!1sen!2sus"
+                            class="market-map-frame w-full h-full border-0 absolute inset-0 opacity-0 z-0 pointer-events-none"
+                            style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        <div class="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.82),rgba(0,0,0,0.18)_52%,rgba(0,0,0,0.55))] z-20 pointer-events-none"></div>
+                        <div class="absolute bottom-0 inset-x-0 p-4 z-30 pointer-events-none">
+                            <div class="glass-dark rounded-[1.3rem] border border-white/15 p-4">
+                                <p id="mobile-map-label" class="text-white text-[10px] font-bold uppercase tracking-[0.28em] flex items-center gap-2 mb-3">
+                                    <i data-lucide="trees" class="w-3.5 h-3.5 text-gold"></i> Locating: Amelia Island Plantation
+                                </p>
+                                <p id="mobile-map-subcopy" class="text-white/78 leading-relaxed">Private resort energy with golf, oceanfront access, and a prestige-driven price band.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="reveal delay-300 text-[10px] text-white/30 mt-4 italic font-medium">*Pricing thresholds and statuses are estimated market averages and are subject to change.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- 6. CONCIERGE CTA / VALUATION REQUEST -->
+    <section id="concierge-form" class="py-24 relative z-10">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <span class="reveal block text-[10px] font-bold uppercase tracking-[0.3em] mb-6 text-gold">Home Value</span>
+            <h2 class="reveal delay-100 text-5xl md:text-7xl font-serif text-white mb-8 tracking-tight">Find Out What Your Home is Worth.</h2>
+            <p class="reveal delay-200 text-white/70 mb-12 font-light text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+                Online estimates can't see your home's unique charm, custom upgrades, or special locations. Ask Ron Heymann for a personal, accurate home valuation.
+            </p>
+            <form class="reveal delay-300 glass-dark rounded-[2.5rem] p-6 md:p-14 text-left border border-white/20 ios-shadow interactive-element" onsubmit="handleFormSubmit(event, 'form-fields', 'form-success-msg', 'Property Valuation Request')">
+                <div id="form-fields">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-10">
+                        <div>
+                            <label class="text-[10px] uppercase font-bold tracking-widest text-white/70 mb-3 block ml-2">Property Address</label>
+                            <input type="text" name="property_address" placeholder="e.g., 14 Long Point Dr" class="interactive-element w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-5 text-white focus:outline-none focus:ring-2 focus:ring-gold transition-all" required>
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase font-bold tracking-widest text-white/70 mb-3 block ml-2">Timeline</label>
+                            <select name="timeline" class="interactive-element w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-5 text-white focus:outline-none focus:ring-2 focus:ring-gold transition-all appearance-none">
+                                <option class="text-charcoal">Just Curious</option>
+                                <option class="text-charcoal">1-3 Months</option>
+                                <option class="text-charcoal">3-6 Months</option>
+                                <option class="text-charcoal">6+ Months</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase font-bold tracking-widest text-white/70 mb-3 block ml-2">Full Name</label>
+                            <input type="text" name="full_name" placeholder="John Doe" class="interactive-element w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-5 text-white focus:outline-none focus:ring-2 focus:ring-gold transition-all" required>
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase font-bold tracking-widest text-white/70 mb-3 block ml-2">Email Address</label>
+                            <input type="email" name="email_address" placeholder="john@example.com" class="interactive-element w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-5 text-white focus:outline-none focus:ring-2 focus:ring-gold transition-all" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="interactive-element w-full bg-gold text-black py-5 rounded-full font-bold uppercase tracking-widest text-[10px] hover:bg-white hover:scale-[1.02] transition-all ios-shadow">Get My Home Value</button>
+                </div>
+                <div id="form-success-msg" class="hidden text-center py-10 flex-col items-center justify-center">
+                    <div class="w-20 h-20 bg-gold/20 text-gold rounded-full flex items-center justify-center mb-6 border border-gold/50 mx-auto">
+                        <i data-lucide="shield-check" class="w-10 h-10"></i>
+                    </div>
+                    <h3 class="font-serif text-3xl text-white">Message Sent Successfully.</h3>
+                    <p class="text-white/50 mt-4">Ron Heymann will review your details and reach out to you within 24 hours.</p>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- FOOTER (Exact structure match) -->
+    <footer class="bg-black pt-24 pb-16 relative z-20 shadow-[0_-20px_50px_rgba(0,0,0,0.8)]">
+        <div class="max-w-[1800px] mx-auto px-6 md:px-12">
+            
+            <!-- Top Footer Sections -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 md:gap-16 mb-16">
+                <div>
+                    <!-- Logo Block matching prompt -->
+                    <div class="p-[2px] rounded-xl bg-gradient-to-br from-gold/60 via-white/20 to-gold/60 shadow-[0_0_15px_rgba(212,175,55,0.15)] inline-block mb-6">
+                        <div class="bg-white rounded-lg p-3 h-full w-full flex items-center justify-center">
+                            <img src="./assets/logo.png" alt="BHHS Heymann Williams Realty" class="h-8 md:h-10 w-auto object-contain">
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-gold block mb-6">Real Estate Services</span>
+                    <p class="text-white/60 text-sm leading-relaxed max-w-sm">Helping you buy and sell homes in Amelia Island's best neighborhoods.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-[10px] uppercase tracking-[0.2em] mb-8 text-white">The Firm</h4>
+                    <ul class="space-y-5 text-base font-medium text-white/60">
+                        <li><a href="https://www.heymannwilliams.com/" class="interactive-element cursor-none hover:text-gold transition-colors">Main Portfolio</a></li>
+                        <li><a href="#" class="interactive-element cursor-none hover:text-gold transition-colors">Meet The Team</a></li>
+                        <li><a href="#" class="interactive-element cursor-none hover:text-gold transition-colors">Lifestyle & Planning Guide</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-[10px] uppercase tracking-[0.2em] mb-8 text-white">Contact Ron</h4>
+                    <div class="space-y-6 text-sm text-white/60">
+                        <div><p class="text-white font-medium mb-1">Direct Line</p><p>+1 (904) 261-9311</p></div>
+                        <div><p class="text-white font-medium mb-1">Office</p><p>720 Magnolia Lane<br/>Fernandina Beach, FL 32034</p></div>
+                    </div>
+                </div>
+                <div class="glass-dark p-8 md:p-10 rounded-[2rem] border border-white/10 flex flex-col justify-between bg-white/5 interactive-element">
+                    <div>
+                        <p class="text-[10px] text-white/50 leading-relaxed uppercase tracking-wider font-bold mb-4">LIC# BK3349563<br/>LIC# 444893</p>
+                        <p class="text-[10px] text-white/50 leading-relaxed">Should you require assistance in navigating our website or searching for real estate, please contact our offices at 904-261-9311.</p>
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-white/10"><p id="currentTime" class="text-[10px] text-gold font-medium mt-1"></p></div>
+                </div>
+            </div>
+
+            <!-- Disclaimers Section -->
+            <div class="border-t border-white/10 pt-10 pb-10 text-[10px] leading-relaxed text-white/40 space-y-6 text-justify md:text-left">
+                <p>©2026 BHH Affiliates, LLC. An independently owned and operated franchisee of BHH Affiliates, LLC. Berkshire Hathaway HomeServices and the Berkshire Hathaway HomeServices symbol are registered service marks of Columbia Insurance Company, a Berkshire Hathaway affiliate. Equal Housing Opportunity.</p>
+                <p><strong class="text-white/60">MLS® Disclaimer:</strong> All information deemed reliable but not guaranteed. All properties are subject to prior sale, change or withdrawal. Neither listing broker(s) or information provider(s) shall be responsible for any typographical errors, misinformation, misprints and shall be held totally harmless. Listing(s) information is provided for consumers personal, non-commercial use and may not be used for any purpose other than to identify prospective properties consumers may be interested in purchasing. Information on this Show More...</p>
+            </div>
+
+            <!-- Bottom Links Bar -->
+            <div class="flex flex-col md:flex-row justify-between items-center border-t border-white/10 pt-8 text-[9px] uppercase tracking-widest text-white/40 font-bold text-center md:text-left gap-6">
+                <a href="https://insiderealestate.com/" target="_blank" rel="noopener noreferrer" class="interactive-element hover:text-gold transition-colors">© 2026 Inside Real Estate</a>
+                <div class="flex flex-wrap justify-center md:justify-end items-center gap-x-6 gap-y-4">
+                    <a href="https://www.heymannwilliams.com/terms.php" target="_blank" rel="noopener noreferrer" class="interactive-element hover:text-gold transition-colors">Terms of Use</a>
+                    <a href="https://www.heymannwilliams.com/privacy.php" target="_blank" rel="noopener noreferrer" class="interactive-element hover:text-gold transition-colors">Privacy Policy</a>
+                    <a href="https://www.heymannwilliams.com/accessibility.php" target="_blank" rel="noopener noreferrer" class="interactive-element hover:text-gold transition-colors">Accessibility</a>
+                    <a href="https://www.heymannwilliams.com/fair.php" target="_blank" rel="noopener noreferrer" class="interactive-element hover:text-gold transition-colors">Fair Housing Statement</a>
+                </div>
+            </div>
+
+            <!-- Meridian Plaque -->
+            <div class="mt-12 mb-4 flex justify-center">
+                <div class="p-[2px] rounded-lg bg-gradient-to-br from-gold/60 via-white/20 to-gold/60 shadow-[0_0_15px_rgba(212,175,55,0.15)] inline-block interactive-element group">
+                    <div class="bg-gradient-to-r from-[#e6c875] via-gold to-[#aa841f] rounded-md px-6 py-2.5 h-full w-full flex items-center justify-center relative overflow-hidden">
+                        <!-- Shimmer Effect -->
+                        <div class="absolute inset-0 bg-white/30 transform -translate-x-full group-hover:translate-x-full transition-transform duration-[800ms] ease-in-out skew-x-12"></div>
+                        <span class="text-[10px] text-black uppercase tracking-[0.25em] font-extrabold z-10 drop-shadow-sm">Designed by RZS</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </footer>
+
+    <script src="./js/script.js" defer></script>
+</body>
+</html>
