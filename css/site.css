@@ -634,6 +634,8 @@ nav#navbar.scrolled {
   body { padding-bottom: 86px; }
   .mobile-sticky-bar { display: grid; }
   .nav-inner { padding: 0 1.1rem; }
+  .nav-logo-box { display: none; }
+  .nav-actions { margin-left: auto; }
   .nav-brand-text strong { font-size: .68rem; }
   .hero-content { padding: calc(var(--nav-h) + 2rem) 1.2rem 1.5rem; gap: 2rem; }
   .hero-footerline { padding: 0 1.2rem 5.5rem; }
